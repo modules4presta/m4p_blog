@@ -103,7 +103,7 @@ class M4p_BlogPostModuleFrontController extends ModuleFrontController
             ? M4pBlogCategory::getById(
                 (int) $this->post['id_category_default'],
                 (int) $this->context->shop->id,
-                (int) $this->context->language->id
+                (int) $this->context->language->id,
             )
             : null;
         if ($category !== null) {

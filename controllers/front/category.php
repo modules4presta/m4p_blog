@@ -89,11 +89,13 @@ class M4p_BlogCategoryModuleFrontController extends ModuleFrontController
         $total = M4pBlogPost::countPosts($idShop, $idLang, ['category' => $idCategory]);
 
         $posts = [];
-        foreach (M4pBlogPost::getPosts($idShop, $idLang, [
+        foreach (
+            M4pBlogPost::getPosts($idShop, $idLang, [
             'category' => $idCategory,
             'limit' => $perPage,
             'offset' => ($this->page - 1) * $perPage,
-        ]) as $row) {
+            ]) as $row
+        ) {
             $posts[] = $this->module->presentPost($row, $idLang);
         }
 

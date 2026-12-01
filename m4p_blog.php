@@ -77,7 +77,7 @@ class M4p_Blog extends Module
         $this->description = $this->trans(
             'Shop blog with posts built from content blocks, categories and authors.',
             [],
-            'Modules.M4pblog.Admin'
+            'Modules.M4pblog.Admin',
         );
     }
 
@@ -119,11 +119,11 @@ class M4p_Blog extends Module
             $homeCount = (int) Tools::getValue(self::CONFIG_HOME_COUNT);
             if ($perPage < 1 || $perPage > 100) {
                 $output .= $this->displayError(
-                    $this->trans('Posts per page: a number between 1 and 100.', [], 'Modules.M4pblog.Admin')
+                    $this->trans('Posts per page: a number between 1 and 100.', [], 'Modules.M4pblog.Admin'),
                 );
             } elseif ($homeCount < 0 || $homeCount > 12) {
                 $output .= $this->displayError(
-                    $this->trans('Posts on the home page: a number between 0 and 12.', [], 'Modules.M4pblog.Admin')
+                    $this->trans('Posts on the home page: a number between 0 and 12.', [], 'Modules.M4pblog.Admin'),
                 );
             } else {
                 Configuration::updateValue(self::CONFIG_ACTIVE, (bool) Tools::getValue(self::CONFIG_ACTIVE));
@@ -138,7 +138,7 @@ class M4p_Blog extends Module
                     Configuration::updateValue($key, $values);
                 }
                 $output .= $this->displayConfirmation(
-                    $this->trans('Settings updated', [], 'Modules.M4pblog.Admin')
+                    $this->trans('Settings updated', [], 'Modules.M4pblog.Admin'),
                 );
             }
         }
@@ -207,7 +207,7 @@ class M4p_Blog extends Module
         }
         $posts = array_map(
             fn (array $row): array => $this->presentPost($row, $idLang),
-            M4pBlogPost::getPosts($idShop, $idLang, $filters)
+            M4pBlogPost::getPosts($idShop, $idLang, $filters),
         );
         if ($posts === []) {
             return '';
@@ -233,7 +233,7 @@ class M4p_Blog extends Module
             $this->context->controller->registerStylesheet(
                 'm4p-blog',
                 'modules/' . $this->name . '/views/css/front.css',
-                ['media' => 'all', 'priority' => 100]
+                ['media' => 'all', 'priority' => 100],
             );
         }
     }
@@ -304,11 +304,11 @@ class M4p_Blog extends Module
         $visible = array_map('intval', array_column(Db::getInstance()->executeS(
             'SELECT `id_product` FROM `' . _DB_PREFIX_ . 'product_shop`
              WHERE `id_shop` = ' . (int) $this->context->shop->id . ' AND `active` = 1
-                AND `visibility` IN ("both", "catalog") AND `id_product` IN (' . implode(',', array_map('intval', $ids)) . ')'
+                AND `visibility` IN ("both", "catalog") AND `id_product` IN (' . implode(',', array_map('intval', $ids)) . ')',
         ) ?: [], 'id_product'));
         $raw = array_map(
             static fn (int $id): array => ['id_product' => $id],
-            array_values(array_intersect($ids, $visible))
+            array_values(array_intersect($ids, $visible)),
         );
         if ($raw === []) {
             return [];
@@ -323,7 +323,7 @@ class M4p_Blog extends Module
             $link,
             new PrestaShop\PrestaShop\Adapter\Product\PriceFormatter(),
             new PrestaShop\PrestaShop\Adapter\Product\ProductColorsRetriever(),
-            $this->context->getTranslator()
+            $this->context->getTranslator(),
         );
         $assembled = method_exists($assembler, 'assembleProducts')
             ? $assembler->assembleProducts($raw)
@@ -357,7 +357,7 @@ class M4p_Blog extends Module
                 'category' => $idCategory,
                 'exclude' => (int) $post['id_m4p_blog_post'],
                 'limit' => $limit,
-            ])
+            ]),
         );
     }
 

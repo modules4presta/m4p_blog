@@ -357,14 +357,14 @@ class AdminM4pBlogPostController extends ModuleAdminController
                 });
             }
             $content[$idLang] = M4pBlogContent::encode(
-                M4pBlogContent::sanitize($this->module, is_array($posted) ? $posted : [])
+                M4pBlogContent::sanitize($this->module, is_array($posted) ? $posted : []),
             );
         }
         $object->content = $content;
 
         if (!(int) $object->reading_time) {
             $object->reading_time = M4pBlogContent::readingTime(
-                $content[(int) Configuration::get('PS_LANG_DEFAULT')] ?? reset($content)
+                $content[(int) Configuration::get('PS_LANG_DEFAULT')] ?? reset($content),
             );
         }
 
@@ -374,7 +374,7 @@ class AdminM4pBlogPostController extends ModuleAdminController
                 $this->errors[] = $this->trans(
                     'Upload a JPG, PNG or WebP image up to 10 MB.',
                     [],
-                    'Modules.M4pblog.Admin'
+                    'Modules.M4pblog.Admin',
                 );
             } else {
                 if ($object->image) {
@@ -424,7 +424,7 @@ class AdminM4pBlogPostController extends ModuleAdminController
         Db::getInstance()->update(
             M4pBlogPost::TABLE,
             ['status' => pSQL($status), 'date_upd' => date('Y-m-d H:i:s')],
-            'id_m4p_blog_post IN (' . implode(',', $ids) . ') AND id_shop = ' . (int) $this->context->shop->id
+            'id_m4p_blog_post IN (' . implode(',', $ids) . ') AND id_shop = ' . (int) $this->context->shop->id,
         );
         $this->confirmations[] = $this->trans('Status updated.', [], 'Modules.M4pblog.Admin');
     }
@@ -507,7 +507,7 @@ class AdminM4pBlogPostController extends ModuleAdminController
             return [];
         }
         $existing = array_map('intval', array_column(Db::getInstance()->executeS(
-            'SELECT `id_product` FROM `' . _DB_PREFIX_ . 'product` WHERE `id_product` IN (' . implode(',', $ids) . ')'
+            'SELECT `id_product` FROM `' . _DB_PREFIX_ . 'product` WHERE `id_product` IN (' . implode(',', $ids) . ')',
         ) ?: [], 'id_product'));
 
         return array_values(array_intersect($ids, $existing));

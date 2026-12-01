@@ -83,7 +83,7 @@ class M4pBlogCategory extends ObjectModel
         $this->id_shop = (int) ($this->id_shop ?: Context::getContext()->shop->id);
         if (!$this->position) {
             $this->position = 1 + (int) Db::getInstance()->getValue(
-                'SELECT MAX(`position`) FROM `' . _DB_PREFIX_ . self::TABLE . '` WHERE `id_shop` = ' . (int) $this->id_shop
+                'SELECT MAX(`position`) FROM `' . _DB_PREFIX_ . self::TABLE . '` WHERE `id_shop` = ' . (int) $this->id_shop,
             );
         }
 
@@ -93,10 +93,12 @@ class M4pBlogCategory extends ObjectModel
     public function update($nullValues = false)
     {
         $before = [];
-        foreach (Db::getInstance()->executeS(
-            'SELECT `id_lang`, `link_rewrite` FROM `' . _DB_PREFIX_ . 'm4p_blog_category_lang`'
-            . ' WHERE `id_m4p_blog_category` = ' . (int) $this->id . ' AND `id_shop` = ' . (int) $this->id_shop
-        ) ?: [] as $row) {
+        foreach (
+            Db::getInstance()->executeS(
+                'SELECT `id_lang`, `link_rewrite` FROM `' . _DB_PREFIX_ . 'm4p_blog_category_lang`'
+                . ' WHERE `id_m4p_blog_category` = ' . (int) $this->id . ' AND `id_shop` = ' . (int) $this->id_shop,
+            ) ?: [] as $row
+        ) {
             $before[(int) $row['id_lang']] = (string) $row['link_rewrite'];
         }
         if (!parent::update($nullValues)) {
@@ -117,13 +119,13 @@ class M4pBlogCategory extends ObjectModel
         $db->update(
             self::TABLE,
             ['id_parent' => (int) $this->id_parent],
-            'id_parent = ' . (int) $this->id . ' AND id_shop = ' . (int) $this->id_shop
+            'id_parent = ' . (int) $this->id . ' AND id_shop = ' . (int) $this->id_shop,
         );
         $db->delete('m4p_blog_post_category', 'id_m4p_blog_category = ' . (int) $this->id);
         $db->update(
             M4pBlogPost::TABLE,
             ['id_category_default' => 0],
-            'id_category_default = ' . (int) $this->id . ' AND id_shop = ' . (int) $this->id_shop
+            'id_category_default = ' . (int) $this->id . ' AND id_shop = ' . (int) $this->id_shop,
         );
         if ($this->image) {
             M4pBlogImage::delete((string) $this->image);
@@ -147,7 +149,7 @@ class M4pBlogCategory extends ObjectModel
                 AND cl.`id_shop` = c.`id_shop`
                 AND cl.`id_lang` = ' . $idLang . '
             WHERE c.`id_shop` = ' . $idShop . ($activeOnly ? ' AND c.`active` = 1' : '') . '
-            ORDER BY c.`position` ASC, cl.`name` ASC'
+            ORDER BY c.`position` ASC, cl.`name` ASC',
         ) ?: [];
 
         $children = [];
@@ -175,7 +177,7 @@ class M4pBlogCategory extends ObjectModel
                 AND pl.`id_shop` = p.`id_shop`
                 AND pl.`id_lang` = ' . $idLang . '
             WHERE pc.`id_shop` = ' . $idShop . ' AND ' . M4pBlogPost::visibleCondition() . ' AND pl.`title` <> ""
-            GROUP BY pc.`id_m4p_blog_category`'
+            GROUP BY pc.`id_m4p_blog_category`',
         ) ?: [];
 
         $counts = [];
@@ -199,7 +201,7 @@ class M4pBlogCategory extends ObjectModel
                 AND cl.`id_shop` = c.`id_shop`
                 AND cl.`id_lang` = ' . $idLang . '
             WHERE c.`id_shop` = ' . $idShop . ' AND c.`active` = 1
-                AND cl.`link_rewrite` = "' . pSQL($rewrite) . '"'
+                AND cl.`link_rewrite` = "' . pSQL($rewrite) . '"',
         );
 
         return $row ?: null;
@@ -217,7 +219,7 @@ class M4pBlogCategory extends ObjectModel
                 ON cl.`id_m4p_blog_category` = c.`id_m4p_blog_category`
                 AND cl.`id_shop` = c.`id_shop`
                 AND cl.`id_lang` = ' . $idLang . '
-            WHERE c.`id_m4p_blog_category` = ' . $idCategory . ' AND c.`id_shop` = ' . $idShop
+            WHERE c.`id_m4p_blog_category` = ' . $idCategory . ' AND c.`id_shop` = ' . $idShop,
         );
 
         return $row ?: null;
@@ -235,7 +237,7 @@ class M4pBlogCategory extends ObjectModel
         for ($depth = 0; $depth < self::MAX_DEPTH && $level; ++$depth) {
             $rows = Db::getInstance()->executeS(
                 'SELECT `id_m4p_blog_category` FROM `' . _DB_PREFIX_ . self::TABLE . '`
-                 WHERE `id_shop` = ' . $idShop . ' AND `id_parent` IN (' . implode(',', array_map('intval', $level)) . ')'
+                 WHERE `id_shop` = ' . $idShop . ' AND `id_parent` IN (' . implode(',', array_map('intval', $level)) . ')',
             ) ?: [];
             $level = array_map(static fn (array $row): int => (int) $row['id_m4p_blog_category'], $rows);
             $ids = array_merge($ids, $level);
@@ -255,7 +257,7 @@ class M4pBlogCategory extends ObjectModel
             $done = $done && Db::getInstance()->update(
                 self::TABLE,
                 ['position' => (int) $position],
-                'id_m4p_blog_category = ' . (int) $idCategory . ' AND id_shop = ' . $idShop
+                'id_m4p_blog_category = ' . (int) $idCategory . ' AND id_shop = ' . $idShop,
             );
         }
 

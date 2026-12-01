@@ -47,7 +47,8 @@ class M4pBlogImage
      */
     public static function store(array $file): string
     {
-        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
+        if (
+            ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
             || ($file['size'] ?? 0) > self::MAX_BYTES
             || !is_uploaded_file((string) ($file['tmp_name'] ?? ''))
         ) {
@@ -63,7 +64,8 @@ class M4pBlogImage
     public static function importFile(string $path): string
     {
         $info = @getimagesize($path);
-        if (!$info || !isset(self::TYPES[$info[2]])
+        if (
+            !$info || !isset(self::TYPES[$info[2]])
             || filesize($path) > self::MAX_BYTES
             || $info[0] * $info[1] > self::MAX_PIXELS
         ) {
@@ -111,7 +113,7 @@ class M4pBlogImage
 
         file_put_contents(
             $dir . $name . '.json',
-            (string) json_encode(['width' => $width, 'height' => $height, 'variants' => $variants])
+            (string) json_encode(['width' => $width, 'height' => $height, 'variants' => $variants]),
         );
 
         return $name;

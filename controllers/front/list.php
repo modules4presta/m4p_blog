@@ -49,10 +49,12 @@ class M4p_BlogListModuleFrontController extends ModuleFrontController
         $total = M4pBlogPost::countPosts($idShop, $idLang);
 
         $posts = [];
-        foreach (M4pBlogPost::getPosts($idShop, $idLang, [
+        foreach (
+            M4pBlogPost::getPosts($idShop, $idLang, [
             'limit' => $perPage,
             'offset' => ($this->page - 1) * $perPage,
-        ]) as $row) {
+            ]) as $row
+        ) {
             $posts[] = $this->module->presentPost($row, $idLang);
         }
 
@@ -77,7 +79,7 @@ class M4p_BlogListModuleFrontController extends ModuleFrontController
         $page['meta']['description'] = $this->trans(
             'Posts, guides and news of the shop.',
             [],
-            'Modules.M4pblog.Shop'
+            'Modules.M4pblog.Shop',
         );
         $page['body_classes']['m4p-blog'] = true;
 
