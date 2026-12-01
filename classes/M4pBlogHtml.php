@@ -53,7 +53,7 @@ class M4pBlogHtml
         libxml_use_internal_errors(true);
         $dom->loadHTML(
             '<?xml encoding="UTF-8"><div id="m4p-root">' . $html . '</div>',
-            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD,
         );
         libxml_clear_errors();
         $root = $dom->getElementById('m4p-root');
@@ -113,7 +113,7 @@ class M4pBlogHtml
                     $hasBlocks = $hasBlocks || in_array(
                         strtolower($grandchild->nodeName),
                         ['p', 'h2', 'h3', 'h4', 'ul', 'ol', 'table', 'blockquote', 'figure'],
-                        true
+                        true,
                     );
                 }
                 if (!$hasBlocks) {
@@ -128,7 +128,8 @@ class M4pBlogHtml
             }
 
             self::cleanAttributes($child, $name);
-            if (($name === 'a' && !$child->hasAttribute('href'))
+            if (
+                ($name === 'a' && !$child->hasAttribute('href'))
                 || ($name === 'img' && !$child->hasAttribute('src'))
             ) {
                 $name === 'img' ? $node->removeChild($child) : self::unwrap($node, $child);

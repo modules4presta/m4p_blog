@@ -125,7 +125,7 @@ abstract class M4pBlogBlock
 
                 return array_values(array_filter(array_map(
                     static fn ($line): string => mb_substr(trim(strip_tags((string) $line)), 0, 255),
-                    $lines
+                    $lines,
                 ), static fn (string $line): bool => $line !== ''));
             case 'image':
                 return M4pBlogImage::exists((string) $value) ? (string) $value : '';

@@ -82,7 +82,7 @@ class M4pBlogAuthor extends ObjectModel
         $this->id_shop = (int) ($this->id_shop ?: Context::getContext()->shop->id);
         if (!$this->position) {
             $this->position = 1 + (int) Db::getInstance()->getValue(
-                'SELECT MAX(`position`) FROM `' . _DB_PREFIX_ . self::TABLE . '` WHERE `id_shop` = ' . (int) $this->id_shop
+                'SELECT MAX(`position`) FROM `' . _DB_PREFIX_ . self::TABLE . '` WHERE `id_shop` = ' . (int) $this->id_shop,
             );
         }
 
@@ -93,7 +93,7 @@ class M4pBlogAuthor extends ObjectModel
     {
         $before = (string) Db::getInstance()->getValue(
             'SELECT `link_rewrite` FROM `' . _DB_PREFIX_ . self::TABLE . '`'
-            . ' WHERE `id_m4p_blog_author` = ' . (int) $this->id . ' AND `id_shop` = ' . (int) $this->id_shop
+            . ' WHERE `id_m4p_blog_author` = ' . (int) $this->id . ' AND `id_shop` = ' . (int) $this->id_shop,
         );
         if (!parent::update($nullValues)) {
             return false;
@@ -109,7 +109,7 @@ class M4pBlogAuthor extends ObjectModel
         Db::getInstance()->update(
             M4pBlogPost::TABLE,
             ['id_author' => 0],
-            'id_author = ' . (int) $this->id . ' AND id_shop = ' . (int) $this->id_shop
+            'id_author = ' . (int) $this->id . ' AND id_shop = ' . (int) $this->id_shop,
         );
         if ($this->image) {
             M4pBlogImage::delete((string) $this->image);
@@ -180,7 +180,7 @@ class M4pBlogAuthor extends ObjectModel
         return Db::getInstance()->executeS(
             'SELECT * FROM `' . _DB_PREFIX_ . self::TABLE . '`
              WHERE `id_shop` = ' . $idShop . ($activeOnly ? ' AND `active` = 1' : '') . '
-             ORDER BY `position` ASC, `display_name` ASC'
+             ORDER BY `position` ASC, `display_name` ASC',
         ) ?: [];
     }
 
@@ -192,7 +192,7 @@ class M4pBlogAuthor extends ObjectModel
         $row = Db::getInstance()->getRow(
             'SELECT * FROM `' . _DB_PREFIX_ . self::TABLE . '`
              WHERE `id_shop` = ' . $idShop . ' AND `active` = 1
-                AND `link_rewrite` = "' . pSQL($rewrite) . '"'
+                AND `link_rewrite` = "' . pSQL($rewrite) . '"',
         );
 
         return $row ?: null;
@@ -205,7 +205,7 @@ class M4pBlogAuthor extends ObjectModel
     {
         $row = Db::getInstance()->getRow(
             'SELECT * FROM `' . _DB_PREFIX_ . self::TABLE . '`
-             WHERE `id_m4p_blog_author` = ' . $idAuthor . ' AND `id_shop` = ' . $idShop
+             WHERE `id_m4p_blog_author` = ' . $idAuthor . ' AND `id_shop` = ' . $idShop,
         );
 
         return $row ?: null;

@@ -72,11 +72,13 @@ class M4p_BlogAuthorModuleFrontController extends ModuleFrontController
         $total = M4pBlogPost::countPosts($idShop, $idLang, ['author' => $idAuthor]);
 
         $posts = [];
-        foreach (M4pBlogPost::getPosts($idShop, $idLang, [
+        foreach (
+            M4pBlogPost::getPosts($idShop, $idLang, [
             'author' => $idAuthor,
             'limit' => $perPage,
             'offset' => ($this->page - 1) * $perPage,
-        ]) as $row) {
+            ]) as $row
+        ) {
             $posts[] = $this->module->presentPost($row, $idLang);
         }
 
@@ -98,7 +100,7 @@ class M4p_BlogAuthorModuleFrontController extends ModuleFrontController
         $page['meta']['description'] = mb_substr(
             M4pBlogHtml::toText((string) $this->author['bio']),
             0,
-            300
+            300,
         );
         $page['body_classes']['m4p-blog'] = true;
 

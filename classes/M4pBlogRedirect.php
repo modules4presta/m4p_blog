@@ -62,7 +62,7 @@ class M4pBlogRedirect
     public static function find(string $entity, int $idShop, int $idLang, string $rewrite): int
     {
         return (int) Db::getInstance()->getValue(
-            'SELECT `id_entity` FROM `' . _DB_PREFIX_ . self::TABLE . '` WHERE ' . self::where($entity, $idShop, $idLang, $rewrite)
+            'SELECT `id_entity` FROM `' . _DB_PREFIX_ . self::TABLE . '` WHERE ' . self::where($entity, $idShop, $idLang, $rewrite),
         );
     }
 
@@ -70,7 +70,7 @@ class M4pBlogRedirect
     {
         Db::getInstance()->delete(
             self::TABLE,
-            '`entity` = "' . pSQL($entity) . '" AND `id_entity` = ' . $idEntity . ' AND `id_shop` = ' . $idShop
+            '`entity` = "' . pSQL($entity) . '" AND `id_entity` = ' . $idEntity . ' AND `id_shop` = ' . $idShop,
         );
     }
 
