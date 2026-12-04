@@ -99,8 +99,6 @@ return [
         `active` TINYINT(1) UNSIGNED NOT NULL DEFAULT 1,
         `position` INT UNSIGNED NOT NULL DEFAULT 0,
         `display_name` VARCHAR(255) NOT NULL DEFAULT '',
-        `role` VARCHAR(255) NOT NULL DEFAULT '',
-        `bio` TEXT,
         `image` VARCHAR(128) NOT NULL DEFAULT '',
         `link_rewrite` VARCHAR(255) NOT NULL DEFAULT '',
         `links` TEXT,
@@ -109,6 +107,14 @@ return [
         PRIMARY KEY (`id_m4p_blog_author`, `id_shop`),
         KEY `rewrite` (`id_shop`, `link_rewrite`),
         KEY `employee` (`id_shop`, `id_employee`)
+    ) ENGINE={$engine} DEFAULT CHARSET=utf8mb4;",
+
+    "CREATE TABLE IF NOT EXISTS `{$prefix}m4p_blog_author_lang` (
+        `id_m4p_blog_author` INT UNSIGNED NOT NULL,
+        `id_lang` INT UNSIGNED NOT NULL,
+        `role` VARCHAR(255) NOT NULL DEFAULT '',
+        `bio` TEXT,
+        PRIMARY KEY (`id_m4p_blog_author`, `id_lang`)
     ) ENGINE={$engine} DEFAULT CHARSET=utf8mb4;",
 
     "CREATE TABLE IF NOT EXISTS `{$prefix}m4p_blog_redirect` (

@@ -25,6 +25,7 @@ class AdminM4pBlogAuthorController extends ModuleAdminController
         $this->table = 'm4p_blog_author';
         $this->className = 'M4pBlogAuthor';
         $this->identifier = 'id_m4p_blog_author';
+        $this->lang = true;
         $this->allow_export = false;
         $this->_defaultOrderBy = 'position';
         $this->_defaultOrderWay = 'ASC';
@@ -126,6 +127,7 @@ class AdminM4pBlogAuthorController extends ModuleAdminController
                 'type' => 'text',
                 'label' => $this->trans('Role', [], 'Modules.M4pblog.Admin'),
                 'name' => 'role',
+                'lang' => true,
                 'maxlength' => 255,
                 'hint' => $this->trans('For example: product specialist.', [], 'Modules.M4pblog.Admin'),
             ],
@@ -133,6 +135,7 @@ class AdminM4pBlogAuthorController extends ModuleAdminController
                 'type' => 'textarea',
                 'label' => $this->trans('Bio', [], 'Modules.M4pblog.Admin'),
                 'name' => 'bio',
+                'lang' => true,
                 'rows' => 5,
                 'autoload_rte' => true,
             ],

@@ -15,8 +15,8 @@ if (!defined('_PS_VERSION_')) {
 }
 
 /**
- * An author of posts. Not multilingual: the display name, the role and the bio are the person's own words
- * and the same in every language of the shop.
+ * An author of posts. The display name is the same in every language; the role and the bio have one value
+ * per language.
  */
 class M4pBlogAuthor extends ObjectModel
 {
@@ -37,10 +37,10 @@ class M4pBlogAuthor extends ObjectModel
     /** @var string */
     public $display_name;
 
-    /** @var string */
+    /** @var string|string[] */
     public $role = '';
 
-    /** @var string */
+    /** @var string|string[] */
     public $bio = '';
 
     /** @var string */
@@ -61,14 +61,15 @@ class M4pBlogAuthor extends ObjectModel
     public static $definition = [
         'table' => self::TABLE,
         'primary' => 'id_m4p_blog_author',
+        'multilang' => true,
         'fields' => [
             'id_shop' => ['type' => self::TYPE_INT, 'validate' => 'isUnsignedId', 'required' => true],
             'id_employee' => ['type' => self::TYPE_INT, 'validate' => 'isUnsignedInt'],
             'active' => ['type' => self::TYPE_BOOL, 'validate' => 'isBool'],
             'position' => ['type' => self::TYPE_INT, 'validate' => 'isUnsignedInt'],
             'display_name' => ['type' => self::TYPE_STRING, 'validate' => 'isGenericName', 'required' => true, 'size' => 255],
-            'role' => ['type' => self::TYPE_STRING, 'validate' => 'isGenericName', 'size' => 255],
-            'bio' => ['type' => self::TYPE_HTML, 'validate' => 'isCleanHtml'],
+            'role' => ['type' => self::TYPE_STRING, 'lang' => true, 'validate' => 'isGenericName', 'size' => 255],
+            'bio' => ['type' => self::TYPE_HTML, 'lang' => true, 'validate' => 'isCleanHtml'],
             'image' => ['type' => self::TYPE_STRING, 'validate' => 'isGenericName', 'size' => 128],
             'link_rewrite' => ['type' => self::TYPE_STRING, 'validate' => 'isLinkRewrite', 'required' => true, 'size' => 255],
             'links' => ['type' => self::TYPE_STRING, 'validate' => 'isCleanHtml'],
@@ -175,24 +176,24 @@ class M4pBlogAuthor extends ObjectModel
     /**
      * @return array<int, array<string, mixed>>
      */
-    public static function getAll(int $idShop, bool $activeOnly = false): array
+    public static function getAll(int $idShop, bool $activeOnly = false, ?int $idLang = null): array
     {
         return Db::getInstance()->executeS(
-            'SELECT * FROM `' . _DB_PREFIX_ . self::TABLE . '`
-             WHERE `id_shop` = ' . $idShop . ($activeOnly ? ' AND `active` = 1' : '') . '
-             ORDER BY `position` ASC, `display_name` ASC',
+            self::select($idLang) . '
+             WHERE a.`id_shop` = ' . $idShop . ($activeOnly ? ' AND a.`active` = 1' : '') . '
+             ORDER BY a.`position` ASC, a.`display_name` ASC',
         ) ?: [];
     }
 
     /**
      * @return array<string, mixed>|null
      */
-    public static function getByRewrite(string $rewrite, int $idShop): ?array
+    public static function getByRewrite(string $rewrite, int $idShop, ?int $idLang = null): ?array
     {
         $row = Db::getInstance()->getRow(
-            'SELECT * FROM `' . _DB_PREFIX_ . self::TABLE . '`
-             WHERE `id_shop` = ' . $idShop . ' AND `active` = 1
-                AND `link_rewrite` = "' . pSQL($rewrite) . '"',
+            self::select($idLang) . '
+             WHERE a.`id_shop` = ' . $idShop . ' AND a.`active` = 1
+                AND a.`link_rewrite` = "' . pSQL($rewrite) . '"',
         );
 
         return $row ?: null;
@@ -201,13 +202,23 @@ class M4pBlogAuthor extends ObjectModel
     /**
      * @return array<string, mixed>|null
      */
-    public static function getById(int $idAuthor, int $idShop): ?array
+    public static function getById(int $idAuthor, int $idShop, ?int $idLang = null): ?array
     {
         $row = Db::getInstance()->getRow(
-            'SELECT * FROM `' . _DB_PREFIX_ . self::TABLE . '`
-             WHERE `id_m4p_blog_author` = ' . $idAuthor . ' AND `id_shop` = ' . $idShop,
+            self::select($idLang) . '
+             WHERE a.`id_m4p_blog_author` = ' . $idAuthor . ' AND a.`id_shop` = ' . $idShop,
         );
 
         return $row ?: null;
+    }
+
+    /** The author rows with the role and the bio in one language, the context language when left out. */
+    private static function select(?int $idLang): string
+    {
+        $idLang = $idLang ?? (int) Context::getContext()->language->id;
+
+        return 'SELECT a.*, l.`role`, l.`bio` FROM `' . _DB_PREFIX_ . self::TABLE . '` a
+             LEFT JOIN `' . _DB_PREFIX_ . self::TABLE . '_lang` l
+                ON l.`id_m4p_blog_author` = a.`id_m4p_blog_author` AND l.`id_lang` = ' . (int) $idLang;
     }
 }
