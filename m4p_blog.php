@@ -65,7 +65,7 @@ class M4p_Blog extends Module
     {
         $this->name = 'm4p_blog';
         $this->tab = 'content_management';
-        $this->version = '1.3.0';
+        $this->version = '1.4.0';
         $this->author = 'Modules4Presta';
         $this->need_instance = 0;
         $this->bootstrap = true;

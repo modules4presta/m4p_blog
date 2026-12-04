@@ -34,7 +34,7 @@ colours and fonts from the theme.
 - **Products under a post** – chosen by name or reference, in their order, shown as the theme's product card, with a section title per language
 - **More from the blog** – up to three latest posts of the same main category under a post
 - **Categories** – a tree up to three levels, each with an image, a description and meta fields
-- **Authors** – display name, photo, role, bio and links, optionally tied to a back office account
+- **Authors** – display name, photo, role and bio per language, links, optionally tied to a back office account
 - **Four front office pages** with friendly URLs: the blog, a category, an author and a post
 - **Home page block** – the latest posts on `displayHome`, from the whole blog or one category, with an optional introduction panel and a link to all posts
 - **WebP images** – three widths (480, 960 and 1600 px) with their dimensions, so every `<img>` carries `srcset`, `width` and `height`
@@ -58,7 +58,7 @@ colours and fonts from the theme.
 | Multistore | Compatible – posts, categories and authors per shop |
 | Themes | Works with any theme – templates ship in the module and a theme can override them |
 
-The module performs no core overrides. It adds nine database tables, seven settings and a **Blog**
+The module performs no core overrides. It adds eleven database tables, seven settings and a **Blog**
 menu with three tabs in the back office.
 
 ## Installation

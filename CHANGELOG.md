@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-04
+
+### Changed
+- The role and the bio of an author have one value per language (table `m4p_blog_author_lang`); the author form
+  shows a language selector. The upgrade gives every language the text stored so far.
+
 ## [1.3.0] - 2026-11-26
 
 ### Added
