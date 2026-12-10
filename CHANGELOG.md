@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-10
+
+### Added
+
+- A fresh install adds the category "Guides" with two published posts and photos, and the heading and intro of the
+  home page section, in Polish and English; a shop that already has posts keeps them.
+
 ## [1.4.0] - 2026-12-04
 
 ### Changed
