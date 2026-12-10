@@ -32,6 +32,7 @@ require_once __DIR__ . '/classes/M4pBlogContent.php';
 require_once __DIR__ . '/classes/M4pBlogPost.php';
 require_once __DIR__ . '/classes/M4pBlogCategory.php';
 require_once __DIR__ . '/classes/M4pBlogAuthor.php';
+require_once __DIR__ . '/classes/M4pBlogSeed.php';
 
 class M4p_Blog extends Module
 {
@@ -65,7 +66,7 @@ class M4p_Blog extends Module
     {
         $this->name = 'm4p_blog';
         $this->tab = 'content_management';
-        $this->version = '1.4.0';
+        $this->version = '1.5.0';
         $this->author = 'Modules4Presta';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -95,7 +96,18 @@ class M4p_Blog extends Module
             && $this->installTabs()
             && Configuration::updateValue(self::CONFIG_ACTIVE, 1)
             && Configuration::updateValue(self::CONFIG_PER_PAGE, 9)
-            && Configuration::updateValue(self::CONFIG_HOME_COUNT, 2);
+            && Configuration::updateValue(self::CONFIG_HOME_COUNT, 2)
+            && $this->seed();
+    }
+
+    /** Starting posts for every shop; a shop whose posts could not be added still gets the module. */
+    private function seed(): bool
+    {
+        foreach (Shop::getShops(false, null, true) as $idShop) {
+            M4pBlogSeed::run((int) $idShop);
+        }
+
+        return true;
     }
 
     public function uninstall(): bool
