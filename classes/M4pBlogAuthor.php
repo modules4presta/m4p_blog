@@ -37,11 +37,11 @@ class M4pBlogAuthor extends ObjectModel
     /** @var string */
     public $display_name;
 
-    /** @var string|string[] */
-    public $role = '';
+    /** @var string|string[]|null */
+    public $role;
 
-    /** @var string|string[] */
-    public $bio = '';
+    /** @var string|string[]|null */
+    public $bio;
 
     /** @var string */
     public $image = '';
