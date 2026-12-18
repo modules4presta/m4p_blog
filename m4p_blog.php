@@ -33,6 +33,7 @@ require_once __DIR__ . '/classes/M4pBlogPost.php';
 require_once __DIR__ . '/classes/M4pBlogCategory.php';
 require_once __DIR__ . '/classes/M4pBlogAuthor.php';
 require_once __DIR__ . '/classes/M4pBlogSeed.php';
+require_once __DIR__ . '/classes/M4pBlogTexts.php';
 
 class M4p_Blog extends Module
 {
@@ -41,6 +42,7 @@ class M4p_Blog extends Module
     public const CONFIG_HOME_COUNT = 'M4P_BLOG_HOME_COUNT';
     public const CONFIG_HOME_CATEGORY = 'M4P_BLOG_HOME_CATEGORY';
     public const CONFIG_INTRO = 'M4P_BLOG_INTRO';
+    public const CONFIG_RELATED_COUNT = 'M4P_BLOG_RELATED_COUNT';
     /** Translatable texts of the home page block, stored per language. */
     public const CONFIG_HOME_TEXTS = ['M4P_BLOG_HOME_TITLE', 'M4P_BLOG_HOME_INTRO_TITLE', 'M4P_BLOG_HOME_INTRO'];
 
@@ -61,12 +63,21 @@ class M4p_Blog extends Module
     public const TAB_AUTHOR = 'AdminM4pBlogAuthor';
 
     private const CONTROLLERS = ['list', 'category', 'author', 'post'];
+    private const PAGE_ID = 'm4p-blog';
+    private const SUBMIT = 'submitM4pBlog';
+    private const CORE_MODULE = 'm4p_core';
+    /** Number settings with their range. */
+    private const NUMBERS = [
+        self::CONFIG_PER_PAGE => [1, 100],
+        self::CONFIG_HOME_COUNT => [0, 12],
+        self::CONFIG_RELATED_COUNT => [0, 6],
+    ];
 
     public function __construct()
     {
         $this->name = 'm4p_blog';
         $this->tab = 'content_management';
-        $this->version = '1.5.1';
+        $this->version = '1.6.0';
         $this->author = 'Modules4Presta';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -97,6 +108,8 @@ class M4p_Blog extends Module
             && Configuration::updateValue(self::CONFIG_ACTIVE, 1)
             && Configuration::updateValue(self::CONFIG_PER_PAGE, 9)
             && Configuration::updateValue(self::CONFIG_HOME_COUNT, 2)
+            && Configuration::updateValue(self::CONFIG_RELATED_COUNT, 3)
+            && M4pBlogTexts::run()
             && $this->seed();
     }
 
@@ -116,7 +129,8 @@ class M4p_Blog extends Module
         Configuration::deleteByName(self::CONFIG_PER_PAGE);
         Configuration::deleteByName(self::CONFIG_HOME_COUNT);
         Configuration::deleteByName(self::CONFIG_HOME_CATEGORY);
-        foreach (self::CONFIG_HOME_TEXTS as $key) {
+        Configuration::deleteByName(self::CONFIG_RELATED_COUNT);
+        foreach (self::textKeys() as $key) {
             Configuration::deleteByName($key);
         }
 
@@ -125,37 +139,55 @@ class M4p_Blog extends Module
 
     public function getContent(): string
     {
-        $output = '';
-        if (Tools::isSubmit('submit' . $this->name)) {
-            $perPage = (int) Tools::getValue(self::CONFIG_PER_PAGE);
-            $homeCount = (int) Tools::getValue(self::CONFIG_HOME_COUNT);
-            if ($perPage < 1 || $perPage > 100) {
-                $output .= $this->displayError(
-                    $this->trans('Posts per page: a number between 1 and 100.', [], 'Modules.M4pblog.Admin'),
-                );
-            } elseif ($homeCount < 0 || $homeCount > 12) {
-                $output .= $this->displayError(
-                    $this->trans('Posts on the home page: a number between 0 and 12.', [], 'Modules.M4pblog.Admin'),
-                );
-            } else {
-                Configuration::updateValue(self::CONFIG_ACTIVE, (bool) Tools::getValue(self::CONFIG_ACTIVE));
-                Configuration::updateValue(self::CONFIG_PER_PAGE, $perPage);
-                Configuration::updateValue(self::CONFIG_HOME_COUNT, $homeCount);
-                Configuration::updateValue(self::CONFIG_HOME_CATEGORY, (int) Tools::getValue(self::CONFIG_HOME_CATEGORY));
-                foreach (self::textKeys() as $key) {
-                    $values = [];
-                    foreach (Language::getIDs(false) as $idLang) {
-                        $values[$idLang] = trim((string) Tools::getValue($key . '_' . $idLang));
-                    }
-                    Configuration::updateValue($key, $values);
-                }
-                $output .= $this->displayConfirmation(
-                    $this->trans('Settings updated', [], 'Modules.M4pblog.Admin'),
-                );
-            }
+        if (Tools::isSubmit(self::SUBMIT)) {
+            $this->saveSettings();
+            Tools::redirectAdmin($this->adminUrl(['saved' => 1]));
+        }
+        $alerts = [];
+        if (Tools::getValue('saved')) {
+            $alerts[] = ['type' => 'success', 'text' => $this->trans('Settings saved.', [], 'Modules.M4pblog.Admin')];
         }
 
-        return $output . $this->renderSettingsForm();
+        $controller = $this->context->controller;
+        $controller->addCSS($this->_path . 'views/css/m4p-admin.css?v=' . filemtime(__DIR__ . '/views/css/m4p-admin.css'), 'all');
+        $controller->addJS($this->_path . 'views/js/m4p-admin.js?v=' . filemtime(__DIR__ . '/views/js/m4p-admin.js'));
+        $this->context->smarty->assign('m4p_page', $this->adminPage($alerts));
+
+        return $this->context->smarty->fetch(__DIR__ . '/views/templates/admin/m4p-admin/page.tpl');
+    }
+
+    private function adminUrl(array $params = []): string
+    {
+        return $this->context->link->getAdminLink('AdminModules', true, [], array_merge(['configure' => $this->name], $params));
+    }
+
+    private function saveSettings(): void
+    {
+        Configuration::updateValue(self::CONFIG_ACTIVE, (int) (bool) Tools::getValue(self::CONFIG_ACTIVE));
+        foreach (self::NUMBERS as $key => [$min, $max]) {
+            Configuration::updateValue($key, max($min, min($max, (int) Tools::getValue($key))));
+        }
+        $category = (int) Tools::getValue(self::CONFIG_HOME_CATEGORY);
+        $known = array_map('intval', array_column(M4pBlogCategory::getTree((int) $this->context->shop->id, (int) $this->context->language->id), 'id_m4p_blog_category'));
+        Configuration::updateValue(self::CONFIG_HOME_CATEGORY, in_array($category, $known, true) ? $category : 0);
+        foreach (self::textKeys() as $key) {
+            $values = [];
+            foreach (Language::getIDs(false) as $idLang) {
+                $values[(int) $idLang] = trim((string) Tools::getValue($key . '_' . $idLang));
+            }
+            Configuration::updateValue($key, $values);
+        }
+    }
+
+    /** A text of the blog pages in a language; the starting text until the 1.6.0 upgrade has saved the texts. */
+    public function blogText(string $key, ?int $idLang = null): string
+    {
+        $idLang = $idLang ?? (int) $this->context->language->id;
+        if (in_array($key, M4pBlogTexts::keys(), true) && !Configuration::hasKey($key, $idLang)) {
+            return M4pBlogTexts::text($key, (string) Language::getIsoById($idLang));
+        }
+
+        return trim((string) Configuration::get($key, $idLang));
     }
 
     public function postsPerPage(): int
@@ -227,9 +259,10 @@ class M4p_Blog extends Module
 
         $this->context->smarty->assign([
             'm4pBlogHome' => [
-                'title' => (string) Configuration::get('M4P_BLOG_HOME_TITLE', $idLang),
-                'intro_title' => (string) Configuration::get('M4P_BLOG_HOME_INTRO_TITLE', $idLang),
-                'intro' => (string) Configuration::get('M4P_BLOG_HOME_INTRO', $idLang),
+                'title' => $this->blogText('M4P_BLOG_HOME_TITLE', $idLang),
+                'intro_title' => $this->blogText('M4P_BLOG_HOME_INTRO_TITLE', $idLang),
+                'intro' => $this->blogText('M4P_BLOG_HOME_INTRO', $idLang),
+                'link_text' => $this->blogText('M4P_BLOG_HOME_LINK_TEXT', $idLang),
                 'all_url' => $this->context->link->getModuleLink($this->name, 'list'),
                 'posts' => $posts,
             ],
@@ -356,10 +389,11 @@ class M4p_Blog extends Module
      *
      * @return array<int, array<string, mixed>>
      */
-    public function relatedPosts(array $post, int $idLang, int $limit = 3): array
+    public function relatedPosts(array $post, int $idLang): array
     {
         $idCategory = (int) ($post['id_category_default'] ?? 0);
-        if ($idCategory < 1) {
+        $limit = Configuration::hasKey(self::CONFIG_RELATED_COUNT) ? (int) Configuration::get(self::CONFIG_RELATED_COUNT) : 3;
+        if ($idCategory < 1 || $limit < 1) {
             return [];
         }
 
@@ -520,102 +554,277 @@ class M4p_Blog extends Module
      */
     private static function textKeys(): array
     {
-        return array_merge([self::CONFIG_INTRO], self::CONFIG_HOME_TEXTS);
+        return array_merge([self::CONFIG_INTRO], self::CONFIG_HOME_TEXTS, M4pBlogTexts::keys());
     }
 
-    private function renderSettingsForm(): string
+    private function adminPage(array $alerts): array
     {
-        $helper = new HelperForm();
-        $helper->module = $this;
-        $helper->name_controller = $this->name;
-        $helper->token = Tools::getAdminTokenLite('AdminModules');
-        $helper->currentIndex = AdminController::$currentIndex . '&configure=' . $this->name;
-        $helper->submit_action = 'submit' . $this->name;
-        $helper->default_form_language = (int) Configuration::get('PS_LANG_DEFAULT');
-        $helper->languages = $this->context->controller->getLanguages();
-        $helper->fields_value = [
-            self::CONFIG_ACTIVE => (int) Configuration::get(self::CONFIG_ACTIVE),
-            self::CONFIG_PER_PAGE => $this->postsPerPage(),
-            self::CONFIG_HOME_COUNT => (int) Configuration::get(self::CONFIG_HOME_COUNT),
-            self::CONFIG_HOME_CATEGORY => (int) Configuration::get(self::CONFIG_HOME_CATEGORY),
-        ];
-        foreach (self::textKeys() as $key) {
-            foreach (Language::getIDs(false) as $idLang) {
-                $helper->fields_value[$key][$idLang] = (string) Configuration::get($key, $idLang);
-            }
+        $languages = [];
+        foreach (Language::getLanguages(false) as $language) {
+            $languages[] = ['id' => (int) $language['id_lang'], 'iso' => (string) $language['iso_code'], 'name' => (string) $language['name']];
         }
-        $categories = [['id' => 0, 'name' => $this->trans('All posts', [], 'Modules.M4pblog.Admin')]];
-        foreach (M4pBlogCategory::getTree((int) $this->context->shop->id, (int) Configuration::get('PS_LANG_DEFAULT')) as $category) {
-            $categories[] = ['id' => (int) $category['id_m4p_blog_category'], 'name' => str_repeat('– ', max(0, (int) $category['depth'])) . $category['name']];
+        $enabled = Module::isEnabled($this->name);
+        $repository = 'https://github.com/modules4presta/' . $this->name;
+
+        return [
+            'id' => self::PAGE_ID,
+            'action' => $this->adminUrl(),
+            'submit_name' => self::SUBMIT,
+            'lang_id' => (int) $this->context->language->id,
+            'languages' => $languages,
+            'header' => [
+                'logo' => $this->_path . 'views/img/brand/m4p-free.svg',
+                'mark' => 'BL',
+                'name' => $this->displayName,
+                'purpose' => $this->trans('The blog pages of the shop and the latest posts on the home page.', [], 'Modules.M4pblog.Admin'),
+                'version' => $this->version,
+                'enabled' => $enabled,
+                'status' => $enabled ? $this->trans('Enabled', [], 'Modules.M4pblog.Admin') : $this->trans('Disabled', [], 'Modules.M4pblog.Admin'),
+                'update' => $this->updateState(),
+                'links' => [
+                    ['label' => $this->trans('Documentation', [], 'Modules.M4pblog.Admin'), 'url' => $repository . '#readme'],
+                    ['label' => $this->trans('Changes', [], 'Modules.M4pblog.Admin'), 'url' => $repository . '/blob/main/CHANGELOG.md'],
+                    ['label' => $this->trans('Help', [], 'Modules.M4pblog.Admin'), 'url' => $repository . '/issues'],
+                ],
+            ],
+            'tiles' => $this->stateTiles(),
+            'alerts' => $alerts,
+            'tabs' => [
+                ['id' => 'blog', 'label' => $this->trans('Blog page', [], 'Modules.M4pblog.Admin'), 'cards' => $this->blogCards()],
+                ['id' => 'home', 'label' => $this->trans('Home page', [], 'Modules.M4pblog.Admin'), 'cards' => $this->homeCards()],
+                ['id' => 'post', 'label' => $this->trans('Post page', [], 'Modules.M4pblog.Admin'), 'cards' => $this->postCards()],
+            ],
+            'i18n' => [
+                'state' => $this->trans('Module state', [], 'Modules.M4pblog.Admin'),
+                'tasks' => $this->trans('Settings', [], 'Modules.M4pblog.Admin'),
+                'changed' => $this->trans('Changed fields: %count%', [], 'Modules.M4pblog.Admin'),
+                'saving' => $this->trans('Saving…', [], 'Modules.M4pblog.Admin'),
+                'discard' => $this->trans('Discard changes', [], 'Modules.M4pblog.Admin'),
+                'save' => $this->trans('Save changes', [], 'Modules.M4pblog.Admin'),
+                'select_all' => $this->trans('Select all', [], 'Modules.M4pblog.Admin'),
+                'selected' => $this->trans('Selected %checked% of %total%', [], 'Modules.M4pblog.Admin'),
+                'field_language' => $this->trans('Field language', [], 'Modules.M4pblog.Admin'),
+                'filled' => $this->trans('Filled in', [], 'Modules.M4pblog.Admin'),
+                'empty' => $this->trans('Empty', [], 'Modules.M4pblog.Admin'),
+                'empty_languages' => $this->trans('Empty languages: %count%', [], 'Modules.M4pblog.Admin'),
+                'on' => $this->trans('Yes', [], 'Modules.M4pblog.Admin'),
+                'off' => $this->trans('No', [], 'Modules.M4pblog.Admin'),
+            ],
+        ];
+    }
+
+    /** @return array<int, string> */
+    private function langTexts(string $key): array
+    {
+        $values = [];
+        foreach (Language::getIDs(false) as $idLang) {
+            $values[(int) $idLang] = $this->blogText($key, (int) $idLang);
         }
 
-        return $helper->generateForm([[
-            'form' => [
-                'legend' => [
-                    'title' => $this->trans('Settings', [], 'Modules.M4pblog.Admin'),
-                    'icon' => 'icon-cogs',
-                ],
-                'input' => [
+        return $values;
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function blogCards(): array
+    {
+        return [
+            [
+                'title' => $this->trans('Blog on the site', [], 'Modules.M4pblog.Admin'),
+                'fields' => [
                     [
-                        'type' => 'switch',
+                        'type' => 'switch', 'name' => self::CONFIG_ACTIVE, 'value' => (int) $this->isBlogActive(),
                         'label' => $this->trans('Blog visible', [], 'Modules.M4pblog.Admin'),
-                        'name' => self::CONFIG_ACTIVE,
-                        'desc' => $this->trans('Off: the blog pages answer 404 and the posts stay in the back office.', [], 'Modules.M4pblog.Admin'),
-                        'values' => [
-                            ['id' => 'active_on', 'value' => 1, 'label' => $this->trans('Yes', [], 'Admin.Global')],
-                            ['id' => 'active_off', 'value' => 0, 'label' => $this->trans('No', [], 'Admin.Global')],
-                        ],
+                        'help' => $this->trans('Off: the blog pages answer 404 and the posts stay in the back office.', [], 'Modules.M4pblog.Admin'),
                     ],
                     [
-                        'type' => 'text',
+                        'type' => 'number', 'name' => self::CONFIG_PER_PAGE, 'value' => $this->postsPerPage(), 'min' => 1, 'max' => 100,
                         'label' => $this->trans('Posts per page', [], 'Modules.M4pblog.Admin'),
-                        'name' => self::CONFIG_PER_PAGE,
-                        'class' => 'fixed-width-sm',
-                        'required' => true,
-                    ],
-                    [
-                        'type' => 'textarea',
-                        'lang' => true,
-                        'label' => $this->trans('Blog page introduction', [], 'Modules.M4pblog.Admin'),
-                        'name' => self::CONFIG_INTRO,
-                        'desc' => $this->trans('Under the title of the blog page. Empty: no introduction.', [], 'Modules.M4pblog.Admin'),
-                    ],
-                    [
-                        'type' => 'text',
-                        'label' => $this->trans('Posts on the home page', [], 'Modules.M4pblog.Admin'),
-                        'name' => self::CONFIG_HOME_COUNT,
-                        'class' => 'fixed-width-sm',
-                        'desc' => $this->trans('0 hides the block on the home page.', [], 'Modules.M4pblog.Admin'),
-                    ],
-                    [
-                        'type' => 'select',
-                        'label' => $this->trans('Home page posts from', [], 'Modules.M4pblog.Admin'),
-                        'name' => self::CONFIG_HOME_CATEGORY,
-                        'options' => ['query' => $categories, 'id' => 'id', 'name' => 'name'],
-                    ],
-                    [
-                        'type' => 'text',
-                        'lang' => true,
-                        'label' => $this->trans('Home page block title', [], 'Modules.M4pblog.Admin'),
-                        'name' => 'M4P_BLOG_HOME_TITLE',
-                    ],
-                    [
-                        'type' => 'text',
-                        'lang' => true,
-                        'label' => $this->trans('Introduction title', [], 'Modules.M4pblog.Admin'),
-                        'name' => 'M4P_BLOG_HOME_INTRO_TITLE',
-                        'desc' => $this->trans('A panel beside the posts with the title, the text and a link to all posts. Empty title: no panel.', [], 'Modules.M4pblog.Admin'),
-                    ],
-                    [
-                        'type' => 'textarea',
-                        'lang' => true,
-                        'label' => $this->trans('Introduction text', [], 'Modules.M4pblog.Admin'),
-                        'name' => 'M4P_BLOG_HOME_INTRO',
                     ],
                 ],
-                'submit' => ['title' => $this->trans('Save', [], 'Admin.Actions')],
             ],
-        ]]);
+            [
+                'title' => $this->trans('Texts of the blog page', [], 'Modules.M4pblog.Admin'),
+                'fields' => [
+                    [
+                        'type' => 'ml_text', 'name' => 'M4P_BLOG_TITLE', 'value' => $this->langTexts('M4P_BLOG_TITLE'),
+                        'label' => $this->trans('Title', [], 'Modules.M4pblog.Admin'),
+                        'help' => $this->trans('The heading of the blog page, the name in the breadcrumbs and the title in search results.', [], 'Modules.M4pblog.Admin'),
+                    ],
+                    [
+                        'type' => 'ml_textarea', 'name' => self::CONFIG_INTRO, 'value' => $this->langTexts(self::CONFIG_INTRO), 'rows' => 3,
+                        'label' => $this->trans('Introduction', [], 'Modules.M4pblog.Admin'),
+                        'help' => $this->trans('Under the title of the blog page. Empty: no introduction.', [], 'Modules.M4pblog.Admin'),
+                    ],
+                    [
+                        'type' => 'ml_textarea', 'name' => 'M4P_BLOG_META_DESCRIPTION', 'value' => $this->langTexts('M4P_BLOG_META_DESCRIPTION'), 'rows' => 2,
+                        'label' => $this->trans('Description in search results', [], 'Modules.M4pblog.Admin'),
+                        'help' => $this->trans('Up to about 160 characters.', [], 'Modules.M4pblog.Admin'),
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function homeCards(): array
+    {
+        $categories = [['value' => '0', 'label' => $this->trans('All posts', [], 'Modules.M4pblog.Admin')]];
+        foreach (M4pBlogCategory::getTree((int) $this->context->shop->id, (int) $this->context->language->id) as $category) {
+            $categories[] = [
+                'value' => (string) (int) $category['id_m4p_blog_category'],
+                'label' => str_repeat('– ', max(0, (int) $category['depth'])) . $category['name'],
+            ];
+        }
+
+        return [
+            [
+                'title' => $this->trans('Posts on the home page', [], 'Modules.M4pblog.Admin'),
+                'fields' => [
+                    [
+                        'type' => 'number', 'name' => self::CONFIG_HOME_COUNT, 'value' => (int) Configuration::get(self::CONFIG_HOME_COUNT), 'min' => 0, 'max' => 12,
+                        'label' => $this->trans('Number of posts', [], 'Modules.M4pblog.Admin'),
+                        'help' => $this->trans('The latest published posts. 0 hides the block on the home page.', [], 'Modules.M4pblog.Admin'),
+                    ],
+                    [
+                        'type' => 'select', 'name' => self::CONFIG_HOME_CATEGORY, 'value' => (string) (int) Configuration::get(self::CONFIG_HOME_CATEGORY), 'options' => $categories,
+                        'label' => $this->trans('Posts from', [], 'Modules.M4pblog.Admin'),
+                    ],
+                ],
+            ],
+            [
+                'title' => $this->trans('Heading and panel', [], 'Modules.M4pblog.Admin'),
+                'desc' => $this->trans('The panel stands beside the posts with a title, a text and a link to the blog.', [], 'Modules.M4pblog.Admin'),
+                'fields' => [
+                    [
+                        'type' => 'ml_text', 'name' => 'M4P_BLOG_HOME_TITLE', 'value' => $this->langTexts('M4P_BLOG_HOME_TITLE'),
+                        'label' => $this->trans('Section title', [], 'Modules.M4pblog.Admin'),
+                        'help' => $this->trans('Empty: the section has no title.', [], 'Modules.M4pblog.Admin'),
+                    ],
+                    [
+                        'type' => 'ml_text', 'name' => 'M4P_BLOG_HOME_INTRO_TITLE', 'value' => $this->langTexts('M4P_BLOG_HOME_INTRO_TITLE'),
+                        'label' => $this->trans('Panel title', [], 'Modules.M4pblog.Admin'),
+                        'help' => $this->trans('Empty: no panel, the posts take the whole width.', [], 'Modules.M4pblog.Admin'),
+                    ],
+                    [
+                        'type' => 'ml_textarea', 'name' => 'M4P_BLOG_HOME_INTRO', 'value' => $this->langTexts('M4P_BLOG_HOME_INTRO'), 'rows' => 3,
+                        'label' => $this->trans('Panel text', [], 'Modules.M4pblog.Admin'),
+                    ],
+                    [
+                        'type' => 'ml_text', 'name' => 'M4P_BLOG_HOME_LINK_TEXT', 'value' => $this->langTexts('M4P_BLOG_HOME_LINK_TEXT'),
+                        'label' => $this->trans('Text of the link to the blog', [], 'Modules.M4pblog.Admin'),
+                        'help' => $this->trans('Empty: no link.', [], 'Modules.M4pblog.Admin'),
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function postCards(): array
+    {
+        return [
+            [
+                'title' => $this->trans('Products from the post', [], 'Modules.M4pblog.Admin'),
+                'desc' => $this->trans('The products chosen in the post, under its content.', [], 'Modules.M4pblog.Admin'),
+                'fields' => [
+                    [
+                        'type' => 'ml_text', 'name' => 'M4P_BLOG_PRODUCTS_TITLE', 'value' => $this->langTexts('M4P_BLOG_PRODUCTS_TITLE'),
+                        'label' => $this->trans('Title', [], 'Modules.M4pblog.Admin'),
+                        'help' => $this->trans('Used when the post has no title of its own for the products.', [], 'Modules.M4pblog.Admin'),
+                    ],
+                    [
+                        'type' => 'ml_text', 'name' => 'M4P_BLOG_PRODUCTS_LINK_TEXT', 'value' => $this->langTexts('M4P_BLOG_PRODUCTS_LINK_TEXT'),
+                        'label' => $this->trans('Text of the link to the catalogue', [], 'Modules.M4pblog.Admin'),
+                        'help' => $this->trans('The link leads to the home category of the shop. Empty: no link.', [], 'Modules.M4pblog.Admin'),
+                    ],
+                ],
+            ],
+            [
+                'title' => $this->trans('More from the blog', [], 'Modules.M4pblog.Admin'),
+                'desc' => $this->trans('Other posts of the same category at the end of the post.', [], 'Modules.M4pblog.Admin'),
+                'fields' => [
+                    [
+                        'type' => 'number', 'name' => self::CONFIG_RELATED_COUNT, 'min' => 0, 'max' => 6,
+                        'value' => Configuration::hasKey(self::CONFIG_RELATED_COUNT) ? (int) Configuration::get(self::CONFIG_RELATED_COUNT) : 3,
+                        'label' => $this->trans('Number of posts', [], 'Modules.M4pblog.Admin'),
+                        'help' => $this->trans('0 hides the section.', [], 'Modules.M4pblog.Admin'),
+                    ],
+                    [
+                        'type' => 'ml_text', 'name' => 'M4P_BLOG_RELATED_TITLE', 'value' => $this->langTexts('M4P_BLOG_RELATED_TITLE'),
+                        'label' => $this->trans('Title', [], 'Modules.M4pblog.Admin'),
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Update line of the header from m4p_core's update check; null hides it when m4p_core is not there.
+     *
+     * @return array{type: string, label: string, url: string}|null
+     */
+    private function updateState(): ?array
+    {
+        if (!Module::isEnabled(self::CORE_MODULE)) {
+            return null;
+        }
+        Module::getInstanceByName(self::CORE_MODULE);
+        if (!class_exists('M4pCoreUpdates')) {
+            return null;
+        }
+        foreach (M4pCoreUpdates::components() as $row) {
+            if ($row['theme'] || $row['name'] !== $this->name) {
+                continue;
+            }
+            if ($row['state'] === M4pCoreUpdates::STATE_UPDATE) {
+                return ['type' => 'info', 'label' => $this->trans('Version %version% available', ['%version%' => $row['available']], 'Modules.M4pblog.Admin'), 'url' => (string) $row['url']];
+            }
+            if ($row['state'] === M4pCoreUpdates::STATE_CURRENT) {
+                return ['type' => 'success', 'label' => $this->trans('Up to date', [], 'Modules.M4pblog.Admin'), 'url' => ''];
+            }
+        }
+
+        return ['type' => 'neutral', 'label' => $this->trans('Updates: not checked', [], 'Modules.M4pblog.Admin'), 'url' => ''];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function stateTiles(): array
+    {
+        $idShop = (int) $this->context->shop->id;
+        $idLang = (int) $this->context->language->id;
+        $active = $this->isBlogActive();
+        $published = M4pBlogPost::countPosts($idShop, $idLang);
+        $homeCount = (int) Configuration::get(self::CONFIG_HOME_COUNT);
+        $idCategory = (int) Configuration::get(self::CONFIG_HOME_CATEGORY);
+        $category = $idCategory ? M4pBlogCategory::getById($idCategory, $idShop, $idLang) : null;
+        $info = $this->trans('Information', [], 'Modules.M4pblog.Admin');
+        $homeShown = $active && $homeCount > 0;
+
+        return [
+            [
+                'label' => $this->trans('Blog', [], 'Modules.M4pblog.Admin'),
+                'value' => $active ? $this->trans('Visible', [], 'Modules.M4pblog.Admin') : $this->trans('Turned off', [], 'Modules.M4pblog.Admin'),
+                'note' => $active ? '' : $this->trans('The blog pages answer 404', [], 'Modules.M4pblog.Admin'),
+                'url' => $active ? $this->blogLink() : '',
+                'state' => $active ? 'ok' : 'warning',
+                'state_label' => $active ? $this->trans('Fine', [], 'Modules.M4pblog.Admin') : $this->trans('The blog is not shown', [], 'Modules.M4pblog.Admin'),
+            ],
+            [
+                'label' => $this->trans('Published posts', [], 'Modules.M4pblog.Admin'),
+                'value' => $published,
+                'note' => $this->trans('Manage posts', [], 'Modules.M4pblog.Admin'),
+                'url' => $this->context->link->getAdminLink(self::TAB_POST),
+                'state' => $published ? 'ok' : 'warning',
+                'state_label' => $published ? $info : $this->trans('No published post', [], 'Modules.M4pblog.Admin'),
+            ],
+            [
+                'label' => $this->trans('Posts on the home page', [], 'Modules.M4pblog.Admin'),
+                'value' => $homeShown ? $homeCount : $this->trans('Block hidden', [], 'Modules.M4pblog.Admin'),
+                'note' => $homeShown && is_array($category) ? $this->trans('Category: %name%', ['%name%' => $category['name']], 'Modules.M4pblog.Admin') : '',
+                'state' => $homeShown ? 'ok' : 'empty',
+                'state_label' => $info,
+            ],
+        ];
     }
 
     private function runSql(string $step): bool

@@ -166,10 +166,6 @@
         <source>Posts per page</source>
         <target>Wpisów na stronie</target>
       </trans-unit>
-      <trans-unit id="930445a87000a2ef4d511c216c0a268a">
-        <source>Posts per page: a number between 1 and 100.</source>
-        <target>Wpisów na stronie: liczba od 1 do 100.</target>
-      </trans-unit>
       <trans-unit id="735f7bed9808abe3b3c6bb67b9634a31">
         <source>Publication date</source>
         <target>Data publikacji</target>
@@ -218,10 +214,6 @@
         <source>Settings</source>
         <target>Ustawienia</target>
       </trans-unit>
-      <trans-unit id="c888438d14855d7d96a2724ee9c306bd">
-        <source>Settings updated</source>
-        <target>Ustawienia zapisane</target>
-      </trans-unit>
       <trans-unit id="2bda0a80a312ffffbceb9a6c23bc7e4f">
         <source>Shop blog with posts built from content blocks, categories and authors.</source>
         <target>Blog sklepu: wpisy z bloków treści, kategorie i autorzy.</target>
@@ -266,10 +258,6 @@
         <source>Upload a JPG, PNG or WebP image up to 10 MB.</source>
         <target>Wgraj obraz JPG, PNG lub WebP do 10 MB.</target>
       </trans-unit>
-      <trans-unit id="42a55a47ebd711548992296c532064fc">
-        <source>Posts on the home page: a number between 0 and 12.</source>
-        <target>Wpisy na stronie głównej: liczba od 0 do 12.</target>
-      </trans-unit>
       <trans-unit id="b9ee0997e2b855d3b3f4e41c68a83a04">
         <source>All posts</source>
         <target>Wszystkie wpisy</target>
@@ -277,34 +265,6 @@
       <trans-unit id="373c1d644b1e1eb37d295b4c95a5c6f1">
         <source>Posts on the home page</source>
         <target>Wpisy na stronie głównej</target>
-      </trans-unit>
-      <trans-unit id="fd199da97fd013764251aa550d84eb5f">
-        <source>0 hides the block on the home page.</source>
-        <target>0 ukrywa blok na stronie głównej.</target>
-      </trans-unit>
-      <trans-unit id="1cf970eb119511c35b5cc69d2913b245">
-        <source>Home page posts from</source>
-        <target>Wpisy na stronę główną z</target>
-      </trans-unit>
-      <trans-unit id="f4e24d230d08433ccf008901df3d9dfc">
-        <source>Home page block title</source>
-        <target>Tytuł bloku na stronie głównej</target>
-      </trans-unit>
-      <trans-unit id="076d3a41572d4f2d0843880e4990067b">
-        <source>Introduction title</source>
-        <target>Tytuł wstępu</target>
-      </trans-unit>
-      <trans-unit id="38e4b737693b8bae7668922902a3e3dc">
-        <source>A panel beside the posts with the title, the text and a link to all posts. Empty title: no panel.</source>
-        <target>Panel obok wpisów z tytułem, tekstem i linkiem do wszystkich wpisów. Puste pole: bez panelu.</target>
-      </trans-unit>
-      <trans-unit id="34e5b0cfb79de6f4620a5ff1d805486b">
-        <source>Introduction text</source>
-        <target>Tekst wstępu</target>
-      </trans-unit>
-      <trans-unit id="52a5c692f30141df1c17e96bed1254c9">
-        <source>Blog page introduction</source>
-        <target>Wstęp strony bloga</target>
       </trans-unit>
       <trans-unit id="92197892909f5f46363008787332fd1a">
         <source>Under the title of the blog page. Empty: no introduction.</source>
@@ -425,6 +385,254 @@
       <trans-unit id="6e79dc591cfbf01f52d475cc58f3688f">
         <source>Current file (choose a new one to replace it):</source>
         <target state="final">Obecny plik (wybierz nowy, żeby go zastąpić):</target>
+      </trans-unit>
+      <trans-unit id="4673631e6cead86f3d70150d03633e04">
+        <source>0 hides the section.</source>
+        <target>0 ukrywa sekcję.</target>
+      </trans-unit>
+      <trans-unit id="875b21757467b284ed6cab5828487ded">
+        <source>Block hidden</source>
+        <target>Blok ukryty</target>
+      </trans-unit>
+      <trans-unit id="eae5dbd8f549c15175803090b7af847f">
+        <source>Blog on the site</source>
+        <target>Blog w sklepie</target>
+      </trans-unit>
+      <trans-unit id="f6eaad86bb8ea7913633a19fb1465356">
+        <source>Blog page</source>
+        <target>Strona bloga</target>
+      </trans-unit>
+      <trans-unit id="2e44a5afa5ff6afd4479bc765f034763">
+        <source>Changed fields: %count%</source>
+        <target>Zmienione pola: %count%</target>
+      </trans-unit>
+      <trans-unit id="c112bb3542e98308d12d5ecb10a67abc">
+        <source>Changes</source>
+        <target>Zmiany</target>
+      </trans-unit>
+      <trans-unit id="60c6a1a41d6aedcf6816c05ef96215bc">
+        <source>Description in search results</source>
+        <target>Opis w wynikach wyszukiwania</target>
+      </trans-unit>
+      <trans-unit id="b9f5c797ebbf55adccdd8539a65a0241">
+        <source>Disabled</source>
+        <target>Wyłączony</target>
+      </trans-unit>
+      <trans-unit id="98313f623bb6f464b9a154eca0b99bf3">
+        <source>Discard changes</source>
+        <target>Odrzuć zmiany</target>
+      </trans-unit>
+      <trans-unit id="5b6cf869265c13af8566f192b4ab3d2a">
+        <source>Documentation</source>
+        <target>Dokumentacja</target>
+      </trans-unit>
+      <trans-unit id="ce2c8aed9c2fa0cfbed56cbda4d8bf07">
+        <source>Empty</source>
+        <target>Pusty</target>
+      </trans-unit>
+      <trans-unit id="aaa64ffb7fd7fac45a954fbe05f82a97">
+        <source>Empty languages: %count%</source>
+        <target>Puste języki: %count%</target>
+      </trans-unit>
+      <trans-unit id="fc9ba5205c409f9d8ab654cf1985bb4c">
+        <source>Empty: no link.</source>
+        <target>Puste pole: bez linku.</target>
+      </trans-unit>
+      <trans-unit id="b9859bba20a043f9cf8e4310e937ff01">
+        <source>Empty: no panel, the posts take the whole width.</source>
+        <target>Puste pole: bez panelu, wpisy zajmują całą szerokość.</target>
+      </trans-unit>
+      <trans-unit id="77760705b0499c302bc3f1c5a176c804">
+        <source>Empty: the section has no title.</source>
+        <target>Puste pole: sekcja bez tytułu.</target>
+      </trans-unit>
+      <trans-unit id="00d23a76e43b46dae9ec7aa9dcbebb32">
+        <source>Enabled</source>
+        <target>Włączony</target>
+      </trans-unit>
+      <trans-unit id="b5575ccbb46aebc720b22100e45be3f1">
+        <source>Field language</source>
+        <target>Język pola</target>
+      </trans-unit>
+      <trans-unit id="c18403eaa3188813f628bb7c917f03e8">
+        <source>Filled in</source>
+        <target>Wypełniony</target>
+      </trans-unit>
+      <trans-unit id="5999b8900bb8b90cfa1af137d355ff14">
+        <source>Fine</source>
+        <target>W porządku</target>
+      </trans-unit>
+      <trans-unit id="bc871b0063fd510fbd214da4a5b60974">
+        <source>Heading and panel</source>
+        <target>Nagłówek i panel</target>
+      </trans-unit>
+      <trans-unit id="6a26f548831e6a8c26bfbbd9f6ec61e0">
+        <source>Help</source>
+        <target>Pomoc</target>
+      </trans-unit>
+      <trans-unit id="7b19b37e7fc3dfe3c3e1ad5b84c7f565">
+        <source>Home page</source>
+        <target>Strona główna</target>
+      </trans-unit>
+      <trans-unit id="0b79795d3efc95b9976c7c5b933afce2">
+        <source>Introduction</source>
+        <target>Wstęp</target>
+      </trans-unit>
+      <trans-unit id="370349a7ad24bfd3da11640ddee427b9">
+        <source>Manage posts</source>
+        <target>Zarządzaj wpisami</target>
+      </trans-unit>
+      <trans-unit id="47ce62915ed55c7b8da0539e747b84a7">
+        <source>Module state</source>
+        <target>Stan modułu</target>
+      </trans-unit>
+      <trans-unit id="71c1f2e8d2fd7a88b47467f47195baa9">
+        <source>More from the blog</source>
+        <target>Więcej z bloga</target>
+      </trans-unit>
+      <trans-unit id="bafd7322c6e97d25b6299b5d6fe8920b">
+        <source>No</source>
+        <target>Nie</target>
+      </trans-unit>
+      <trans-unit id="1213d6b4af582926fb8b8998ead82435">
+        <source>No published post</source>
+        <target>Brak opublikowanych wpisów</target>
+      </trans-unit>
+      <trans-unit id="400fbfc3ac6188ac3caadd5881595563">
+        <source>Number of posts</source>
+        <target>Liczba wpisów</target>
+      </trans-unit>
+      <trans-unit id="175c78f9ce54721e43e1713a03e82bae">
+        <source>Other posts of the same category at the end of the post.</source>
+        <target>Inne wpisy z tej samej kategorii na końcu wpisu.</target>
+      </trans-unit>
+      <trans-unit id="7001f3f81a1e5e571659afa9b1013422">
+        <source>Panel text</source>
+        <target>Tekst panelu</target>
+      </trans-unit>
+      <trans-unit id="8834a47e782911b35cf14b8ec9fe779f">
+        <source>Panel title</source>
+        <target>Tytuł panelu</target>
+      </trans-unit>
+      <trans-unit id="d9ca58218425aa660e86d622634a527f">
+        <source>Post page</source>
+        <target>Strona wpisu</target>
+      </trans-unit>
+      <trans-unit id="4c6792322f70c9061d2fd4aad9fddad7">
+        <source>Posts from</source>
+        <target>Wpisy z</target>
+      </trans-unit>
+      <trans-unit id="edab9784ef97f9fb20271c469c23d52d">
+        <source>Products from the post</source>
+        <target>Produkty z wpisu</target>
+      </trans-unit>
+      <trans-unit id="11162316041a099669a0ebc4ff464089">
+        <source>Published posts</source>
+        <target>Opublikowane wpisy</target>
+      </trans-unit>
+      <trans-unit id="daa6b483e9f6ca081ec7e0b4a352f9e9">
+        <source>Save changes</source>
+        <target>Zapisz zmiany</target>
+      </trans-unit>
+      <trans-unit id="eedf6b8bfc83284c3294ec4b38188e8a">
+        <source>Saving…</source>
+        <target>Zapisywanie…</target>
+      </trans-unit>
+      <trans-unit id="7b058d2a2bc435374b0243f59844e3b1">
+        <source>Section title</source>
+        <target>Tytuł sekcji</target>
+      </trans-unit>
+      <trans-unit id="4c41e0bd957698b58100a5c687d757d9">
+        <source>Select all</source>
+        <target>Zaznacz wszystkie</target>
+      </trans-unit>
+      <trans-unit id="42ffc0d055dd635b2658500500851838">
+        <source>Selected %checked% of %total%</source>
+        <target>Zaznaczono %checked% z %total%</target>
+      </trans-unit>
+      <trans-unit id="9a7e58ee13cb727cb7c4acc68f4cafe5">
+        <source>Settings saved.</source>
+        <target>Ustawienia zapisane.</target>
+      </trans-unit>
+      <trans-unit id="a676227b348fb0f29dee5f7b7a41b14c">
+        <source>Text of the link to the blog</source>
+        <target>Tekst linku do bloga</target>
+      </trans-unit>
+      <trans-unit id="fc9fa9302b89bcb9a1140d04beff2559">
+        <source>Text of the link to the catalogue</source>
+        <target>Tekst linku do katalogu</target>
+      </trans-unit>
+      <trans-unit id="acc7a19a2251a3ed1e6d34629522093e">
+        <source>Texts of the blog page</source>
+        <target>Teksty strony bloga</target>
+      </trans-unit>
+      <trans-unit id="d7a7cf721c70ac67af0943c3f2af462c">
+        <source>The blog is not shown</source>
+        <target>Blog nie jest wyświetlany</target>
+      </trans-unit>
+      <trans-unit id="8d1ecffc4d41db019b4612b2f05120a4">
+        <source>The blog pages answer 404</source>
+        <target>Strony bloga zwracają błąd 404</target>
+      </trans-unit>
+      <trans-unit id="13d659400b17bd01f7d8a60282bb3549">
+        <source>The blog pages of the shop and the latest posts on the home page.</source>
+        <target>Strony bloga sklepu i najnowsze wpisy na stronie głównej.</target>
+      </trans-unit>
+      <trans-unit id="6fa889ee68efe06ed1e83bce92292199">
+        <source>The heading of the blog page, the name in the breadcrumbs and the title in search results.</source>
+        <target>Nagłówek strony bloga, nazwa w okruszkach i tytuł w wynikach wyszukiwania.</target>
+      </trans-unit>
+      <trans-unit id="5f22ea2bca327f65d1fff696ca5dc0a8">
+        <source>The latest published posts. 0 hides the block on the home page.</source>
+        <target>Najnowsze opublikowane wpisy. 0 ukrywa blok na stronie głównej.</target>
+      </trans-unit>
+      <trans-unit id="27870030bfaa1ccf7ca177f16d671f0d">
+        <source>The link leads to the home category of the shop. Empty: no link.</source>
+        <target>Link prowadzi do głównej kategorii sklepu. Puste pole: bez linku.</target>
+      </trans-unit>
+      <trans-unit id="f804385e92f71ecaf4f7604c27dfe68d">
+        <source>The panel stands beside the posts with a title, a text and a link to the blog.</source>
+        <target>Panel stoi obok wpisów: tytuł, tekst i link do bloga.</target>
+      </trans-unit>
+      <trans-unit id="6f8937dcc148bdc49c6f6b5054288d1d">
+        <source>The products chosen in the post, under its content.</source>
+        <target>Produkty wybrane we wpisie, pod jego treścią.</target>
+      </trans-unit>
+      <trans-unit id="ba6a438f79bb4d17a31529c5c3ff3405">
+        <source>Turned off</source>
+        <target>Wyłączony</target>
+      </trans-unit>
+      <trans-unit id="99e9bb252a5e6d98ab872ab5f71549f7">
+        <source>Up to about 160 characters.</source>
+        <target>Do około 160 znaków.</target>
+      </trans-unit>
+      <trans-unit id="092671d6fbcfa9171424fcc805c6ac4a">
+        <source>Up to date</source>
+        <target>Aktualna wersja</target>
+      </trans-unit>
+      <trans-unit id="0d86333ae2b21542e7f43adba70744af">
+        <source>Updates: not checked</source>
+        <target>Aktualizacje: nie sprawdzono</target>
+      </trans-unit>
+      <trans-unit id="19a52122958c9b023cdfeda9b49f12e1">
+        <source>Used when the post has no title of its own for the products.</source>
+        <target>Używany, gdy wpis nie ma własnego tytułu dla produktów.</target>
+      </trans-unit>
+      <trans-unit id="ec24d78ce33048dc73a2b6b1a0690192">
+        <source>Visible</source>
+        <target>Widoczny</target>
+      </trans-unit>
+      <trans-unit id="93cba07454f06a4a960172bbd6e2a435">
+        <source>Yes</source>
+        <target>Tak</target>
+      </trans-unit>
+      <trans-unit id="83cb5b4f508d836f2b84b9e856a4f487">
+        <source>Version %version% available</source>
+        <target>Dostępna wersja %version%</target>
+      </trans-unit>
+      <trans-unit id="1aef6ab2efd255ec68d1447fbb173b97">
+        <source>Category: %name%</source>
+        <target>Kategoria: %name%</target>
       </trans-unit>
     </body>
   </file>

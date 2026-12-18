@@ -76,11 +76,15 @@ and that **Blog visible** is on in the module configuration.
 | Setting | Description |
 |---|---|
 | **Blog visible** | On by default. Off: the blog pages answer 404 and the posts stay in the back office. |
-| **Posts per page** | 9 by default. Posts on the blog page and on a category or author page. |
-| **Blog page introduction** | Per language. A text under the title of the blog page; empty hides it. |
-| **Posts on the home page** | 2 by default. How many of the latest posts the home page block shows; 0 hides it. |
-| **Home page posts from** | The whole blog or one category. |
-| **Home page block title, introduction title and text** | Per language. Without an introduction title the block shows the posts only. |
+| **Posts per page** | 9 by default, 1–100. Posts on the blog page and on a category or author page. |
+| **Title** | Per language, "Blog" by default. The heading of the blog page, the name in the breadcrumbs and the title in search results. |
+| **Introduction** | Per language. A text under the title of the blog page; empty hides it. |
+| **Description in search results** | Per language. The meta description of the blog page. |
+| **Posts on the home page** | 2 by default, 0–12. How many of the latest posts the home page block shows; 0 hides it. |
+| **Posts from** | The whole blog or one category. |
+| **Section title, panel title and text, text of the link to the blog** | Per language. Without a panel title the block shows the posts only; an empty link text hides the link. |
+| **Products from the post: title, text of the link to the catalogue** | Per language. The title is used when a post has no title of its own for its products; an empty link text hides the link. |
+| **More from the blog: number of posts, title** | 3 posts by default, 0–6; 0 hides the section. Other posts of the same category at the end of a post. |
 
 ## Addresses
 

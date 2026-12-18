@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-15
+
+### Added
+
+- New settings page: module header with state tiles (blog visible, published posts with a link to the posts,
+  posts on the home page), Blog page, Home page and Post page tabs, and a save bar that counts changed fields.
+- Settings per language for the blog title (heading, breadcrumbs, title in search results), the description in
+  search results, the text of the link to the blog on the home page, the products title and the catalogue link of
+  a post, and the "More from the blog" title; an empty link text hides the link.
+- The number of posts in "More from the blog", 3 by default; 0 hides the section.
+
+### Changed
+
+- `upgrade/upgrade-1.6.0.php` stores the texts shown so far as the new settings.
+
 ## [1.5.1] - 2026-12-11
 
 ### Fixed

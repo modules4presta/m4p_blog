@@ -16,10 +16,12 @@
           <h3 class="m4p-blog-home__intro-title">{$m4pBlogHome.intro_title|escape:'html':'UTF-8'}</h3>
           {if $m4pBlogHome.intro}<p class="m4p-blog-home__intro-text">{$m4pBlogHome.intro|escape:'html':'UTF-8'}</p>{/if}
         </div>
-        <a class="m4p-blog-home__all" href="{$m4pBlogHome.all_url|escape:'html':'UTF-8'}">
-          {l s='All posts' d='Modules.M4pblog.Shop'}
-          <svg class="m4p-blog-home__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </a>
+        {if $m4pBlogHome.link_text}
+          <a class="m4p-blog-home__all" href="{$m4pBlogHome.all_url|escape:'html':'UTF-8'}">
+            {$m4pBlogHome.link_text|escape:'html':'UTF-8'}
+            <svg class="m4p-blog-home__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        {/if}
       </div>
     {/if}
     <div class="m4p-blog-home__posts">
