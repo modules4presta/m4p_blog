@@ -111,7 +111,7 @@ class M4p_BlogAuthorModuleFrontController extends ModuleFrontController
     {
         $breadcrumb = parent::getBreadcrumbLinks();
         $breadcrumb['links'][] = [
-            'title' => $this->trans('Blog', [], 'Modules.M4pblog.Shop'),
+            'title' => $this->module->blogText('M4P_BLOG_TITLE'),
             'url' => $this->module->blogLink(),
         ];
         $breadcrumb['links'][] = [

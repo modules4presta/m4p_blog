@@ -71,7 +71,9 @@ class M4p_BlogPostModuleFrontController extends ModuleFrontController
             'm4pBlogCategories' => $this->module->presentCategories($idLang),
             'm4pBlogProducts' => $this->module->presentProducts(M4pBlogPost::productIds($this->post['products'] ?? '')),
             'm4pBlogProductsTitle' => (string) ($this->post['products_title'] ?? '')
-                ?: $this->trans('Products from this post', [], 'Modules.M4pblog.Shop'),
+                ?: $this->module->blogText('M4P_BLOG_PRODUCTS_TITLE'),
+            'm4pBlogProductsLinkText' => $this->module->blogText('M4P_BLOG_PRODUCTS_LINK_TEXT'),
+            'm4pBlogRelatedTitle' => $this->module->blogText('M4P_BLOG_RELATED_TITLE'),
             'm4pBlogCatalogUrl' => $this->context->link->getCategoryLink((int) Configuration::get('PS_HOME_CATEGORY')),
             'm4pBlogRelated' => $this->module->relatedPosts($this->post, $idLang),
             'm4pBlogUrl' => $this->module->blogLink(),
@@ -95,7 +97,7 @@ class M4p_BlogPostModuleFrontController extends ModuleFrontController
     {
         $breadcrumb = parent::getBreadcrumbLinks();
         $breadcrumb['links'][] = [
-            'title' => $this->trans('Blog', [], 'Modules.M4pblog.Shop'),
+            'title' => $this->module->blogText('M4P_BLOG_TITLE'),
             'url' => $this->module->blogLink(),
         ];
 

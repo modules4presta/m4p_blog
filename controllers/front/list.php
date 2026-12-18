@@ -62,7 +62,7 @@ class M4p_BlogListModuleFrontController extends ModuleFrontController
             'm4pBlogPosts' => $posts,
             'm4pBlogCategories' => $this->module->presentCategories($idLang),
             'm4pBlogPagination' => $this->module->pagination($total, $this->page, $this->module->blogLink()),
-            'm4pBlogTitle' => $this->trans('Blog', [], 'Modules.M4pblog.Shop'),
+            'm4pBlogTitle' => $this->module->blogText('M4P_BLOG_TITLE'),
             'm4pBlogIntro' => (string) Configuration::get(M4p_Blog::CONFIG_INTRO, $idLang),
             'm4pBlogTotal' => $total,
             'm4pBlogCategoryId' => 0,
@@ -74,13 +74,8 @@ class M4p_BlogListModuleFrontController extends ModuleFrontController
     public function getTemplateVarPage(): array
     {
         $page = parent::getTemplateVarPage();
-        $page['meta']['title'] = $this->trans('Blog', [], 'Modules.M4pblog.Shop')
-            . ' - ' . Configuration::get('PS_SHOP_NAME');
-        $page['meta']['description'] = $this->trans(
-            'Posts, guides and news of the shop.',
-            [],
-            'Modules.M4pblog.Shop',
-        );
+        $page['meta']['title'] = $this->module->blogText('M4P_BLOG_TITLE') . ' - ' . Configuration::get('PS_SHOP_NAME');
+        $page['meta']['description'] = $this->module->blogText('M4P_BLOG_META_DESCRIPTION');
         $page['body_classes']['m4p-blog'] = true;
 
         return $page;
@@ -90,7 +85,7 @@ class M4p_BlogListModuleFrontController extends ModuleFrontController
     {
         $breadcrumb = parent::getBreadcrumbLinks();
         $breadcrumb['links'][] = [
-            'title' => $this->trans('Blog', [], 'Modules.M4pblog.Shop'),
+            'title' => $this->module->blogText('M4P_BLOG_TITLE'),
             'url' => $this->module->blogLink(),
         ];
 

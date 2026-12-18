@@ -6,10 +6,6 @@
         <source>%count% min</source>
         <target>%count% min</target>
       </trans-unit>
-      <trans-unit id="be8df1f28c0abc85a0ed0c6860e5d832">
-        <source>Blog</source>
-        <target>Blog</target>
-      </trans-unit>
       <trans-unit id="3cfd94e5b1e020a2b88c15f49d57886e">
         <source>Blog categories</source>
         <target>Kategorie bloga</target>
@@ -30,10 +26,6 @@
         <source>Pagination</source>
         <target>Stronicowanie</target>
       </trans-unit>
-      <trans-unit id="72e1a287f5c1a92236faee600c112144">
-        <source>Posts, guides and news of the shop.</source>
-        <target>Wpisy, poradniki i aktualności sklepu.</target>
-      </trans-unit>
       <trans-unit id="b9ee0997e2b855d3b3f4e41c68a83a04">
         <source>All posts</source>
         <target>Wszystkie wpisy</target>
@@ -45,18 +37,6 @@
       <trans-unit id="b1c94ca2fbc3e78fc30069c8d0f01680">
         <source>All</source>
         <target>Wszystkie</target>
-      </trans-unit>
-      <trans-unit id="e6e0b5e42952f40cfe3a5721a1240f48">
-        <source>Products from this post</source>
-        <target state="final">Produkty z wpisu</target>
-      </trans-unit>
-      <trans-unit id="c772300ff576b15a9cfb9aeefff97ead">
-        <source>Whole catalogue</source>
-        <target state="final">Cały katalog</target>
-      </trans-unit>
-      <trans-unit id="71c1f2e8d2fd7a88b47467f47195baa9">
-        <source>More from the blog</source>
-        <target state="final">Więcej z bloga</target>
       </trans-unit>
     </body>
   </file>
