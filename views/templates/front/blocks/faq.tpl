@@ -10,7 +10,7 @@
   {foreach from=$m4pBlogData.items item=pair}
     <details class="m4p-blog-faq__item">
       <summary class="m4p-blog-faq__question">{$pair.q|escape:'html':'UTF-8'}</summary>
-      <p class="m4p-blog-faq__answer">{$pair.a|escape:'html':'UTF-8'|nl2br nofilter}</p>
+      <p class="m4p-blog-faq__answer">{$pair.a|htmlspecialchars|nl2br nofilter}</p>
     </details>
   {/foreach}
 </section>
